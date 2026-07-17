@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Contacts";
+    var query = (ContactQueryParameters)ViewBag.Query;
+}
+
+<h1>Contacts</h1>
+
+<section class="upload-panel">
+    <h2>Import from CSV</h2>
+    <p class="hint">
+        Expected columns: <code>Name</code>, <code>Date of birth</code> (yyyy-MM-dd), <code>Married</code> (true/false),
+        <code>Phone</code>, <code>Salary</code>.
+    </p>
+
+    <form id="upload-form" enctype="multipart/form-data">
+        <input type="file" id="csv-file" name="file" accept=".csv" required />
+        <button type="submit" class="btn btn--primary">Upload</button>
+        <span id="upload-spinner" class="spinner" hidden>Uploading...</span>
+    </form>
+
+    <div id="upload-result" class="upload-result" hidden></div>
+</section>
+
+<section class="contacts-panel">
+    @await Component.InvokeAsync("ContactList", new { query })
+</section>

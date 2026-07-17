@@ -1,0 +1,6 @@
+Name,Date of birth,Married,Phone,Salary
+Nadiya Kravets,1995-06-18,true,+380507654321,42500.00
+Mykola Tkachenko,1982-09-25,false,+380677654321,36750.25
+Sofiya Lysenko,1999-12-01,true,+380937654321,49900.00
+Bad Row,not-a-date,maybe,123,abc
+Viktor Melnyk,1970-02-10,yes,+380447654321,58000

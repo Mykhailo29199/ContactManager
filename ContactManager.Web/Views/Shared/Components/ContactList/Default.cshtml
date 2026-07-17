@@ -1,0 +1,98 @@
+@model ContactListViewModel
+
+@{
+    // Small local helper so header links/buttons can build the "next" sort direction.
+    string NextDirection(string column) =>
+        Model.Query.SortColumn.Equals(column, StringComparison.OrdinalIgnoreCase) && Model.Query.SortDirection == "ASC"
+            ? "DESC" : "ASC";
+
+    string SortIndicator(string column) =>
+        Model.Query.SortColumn.Equals(column, StringComparison.OrdinalIgnoreCase)
+            ? (Model.Query.SortDirection == "ASC" ? "&#9650;" : "&#9660;")
+            : string.Empty;
+}
+
+<div id="contact-list-root"
+     data-page="@Model.Query.Page"
+     data-page-size="@Model.Query.PageSize"
+     data-sort-column="@Model.Query.SortColumn"
+     data-sort-direction="@Model.Query.SortDirection"
+     data-search="@Model.Query.Search">
+
+    <div class="toolbar">
+        <input type="search"
+               id="search-box"
+               class="toolbar__search"
+               placeholder="Filter by name or phone..."
+               value="@Model.Query.Search" />
+        <span class="toolbar__count">
+            @Model.PagedContacts.TotalCount contact(s)
+        </span>
+    </div>
+
+    @if (!Model.PagedContacts.Items.Any())
+    {
+        <p class="empty-state">No contacts found. Upload a CSV file above to get started.</p>
+    }
+    else
+    {
+        <table class="contact-table" id="contact-table">
+            <thead>
+                <tr>
+                    <th class="sortable" data-sort-column="Name" data-next-direction="@NextDirection("Name")">
+                        Name <span class="sort-indicator">@Html.Raw(SortIndicator("Name"))</span>
+                    </th>
+                    <th class="sortable" data-sort-column="DateOfBirth" data-next-direction="@NextDirection("DateOfBirth")">
+                        Date of Birth <span class="sort-indicator">@Html.Raw(SortIndicator("DateOfBirth"))</span>
+                    </th>
+                    <th class="sortable" data-sort-column="Married" data-next-direction="@NextDirection("Married")">
+                        Married <span class="sort-indicator">@Html.Raw(SortIndicator("Married"))</span>
+                    </th>
+                    <th class="sortable" data-sort-column="Phone" data-next-direction="@NextDirection("Phone")">
+                        Phone <span class="sort-indicator">@Html.Raw(SortIndicator("Phone"))</span>
+                    </th>
+                    <th class="sortable" data-sort-column="Salary" data-next-direction="@NextDirection("Salary")">
+                        Salary <span class="sort-indicator">@Html.Raw(SortIndicator("Salary"))</span>
+                    </th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var contact in Model.PagedContacts.Items)
+                {
+                    <tr data-id="@contact.Id">
+                        <td data-field="Name" data-value="@contact.Name">@contact.Name</td>
+                        <td data-field="DateOfBirth" data-value="@contact.DateOfBirth.ToString("yyyy-MM-dd")">@contact.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                        <td data-field="Married" data-value="@contact.Married.ToString().ToLowerInvariant()">@(contact.Married ? "Yes" : "No")</td>
+                        <td data-field="Phone" data-value="@contact.Phone">@contact.Phone</td>
+                        <td data-field="Salary" data-value="@contact.Salary">@contact.Salary.ToString("N2")</td>
+                        <td class="actions-cell">
+                            <button type="button" class="btn btn--small btn-edit">Edit</button>
+                            <button type="button" class="btn btn--small btn--danger btn-delete">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="pagination" data-total-pages="@Model.PagedContacts.TotalPages">
+            <button type="button" class="btn btn--small" id="prev-page" @(Model.PagedContacts.HasPreviousPage ? "" : "disabled")>&laquo; Prev</button>
+            <span class="pagination__status">Page @Model.PagedContacts.Page of @(Math.Max(Model.PagedContacts.TotalPages, 1))</span>
+            <button type="button" class="btn btn--small" id="next-page" @(Model.PagedContacts.HasNextPage ? "" : "disabled")>Next &raquo;</button>
+
+            <select id="page-size-select" class="pagination__page-size">
+                @foreach (var size in new[] { 5, 10, 25, 50 })
+                {
+                    if (size == Model.Query.PageSize)
+                    {
+                        <option value="@size" selected>@size / page</option>
+                    }
+                    else
+                    {
+                        <option value="@size">@size / page</option>
+                    }
+                }
+            </select>
+        </div>
+    }
+</div>
